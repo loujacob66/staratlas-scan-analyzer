@@ -14,11 +14,13 @@ function loadRentalPrices() {
   const rentalPrices = {};
   for (const [key, value] of Object.entries(process.env)) {
     if (key.startsWith("RENTAL_")) {
+      // Remove special characters and normalize the fleet name
       const fleetName = key
         .slice("RENTAL_".length)
         .split('_')
         .map(word => word.toLowerCase())
-        .join(' ');
+        .join(' ')
+        .replace(/[^a-z0-9\s]/g, '');
       rentalPrices[fleetName] = parseFloat(value);
     }
   }
@@ -27,7 +29,8 @@ function loadRentalPrices() {
 const rentalPrices = loadRentalPrices();
 
 function getRentalCost(fleet) {
-  const normalizedFleet = fleet.toLowerCase().trim();
+  // Remove special characters and normalize the fleet name for lookup
+  const normalizedFleet = fleet.toLowerCase().trim().replace(/[^a-z0-9\s]/g, '');
   return rentalPrices[normalizedFleet] ?? "N/A";
 }
 
